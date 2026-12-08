@@ -69,10 +69,85 @@ MAX_PLOT_POINTS = 200
 DEFAULT_PLOT_POINTS = 100
 MIN_X, MAX_X = -1000.0, 1000.0
 MAX_SPAN = 2000.0
+# Size limits checked on the unevaluated tree, before sympy computes anything:
+# "9**9**9" or "factorial(10**9)" would otherwise pin a worker for minutes.
+MAX_RESULT_DIGITS = 2000
+MAX_SYMBOLIC_EXPONENT = 200
 
 
 class MathToolError(ValueError):
     """Raised for invalid or unsafe math tool inputs."""
+
+
+# For the size check only: operations stay unevaluated so nothing is computed yet.
+_UNEVALUATED_OPERATIONS: dict[str, Any] = {
+    "diff": sympy.Derivative,
+    "integrate": sympy.Integral,
+    "simplify": lambda expr, *args, **kwargs: expr,
+    "expand": lambda expr, *args, **kwargs: expr,
+    "factor": lambda expr, *args, **kwargs: expr,
+}
+
+
+def _parse(text: str, *, evaluate: bool) -> Any:
+    names = dict(_ALLOWED_SYMBOLS)
+    if not evaluate:
+        names.update(_UNEVALUATED_OPERATIONS)
+    return parse_expr(
+        text,
+        local_dict=names,
+        global_dict={},
+        transformations=_TRANSFORMATIONS,
+        evaluate=evaluate,
+    )
+
+
+def _digits(node: Any) -> float | None:
+    """Upper bound on log10|value| of a constant subtree; None if it has symbols."""
+    if not isinstance(node, sympy.Basic) or node.free_symbols:
+        return None
+    if node.is_Integer:
+        return math.log10(abs(int(node))) if node != 0 else 0.0
+    if node.is_Rational:
+        return max(_digits(sympy.Integer(node.p)) or 0.0, _digits(sympy.Integer(node.q)) or 0.0)
+    if node.is_Float:
+        value = abs(float(node))
+        return math.log10(value) if value > 1 else 0.0
+    if isinstance(node, sympy.Pow):
+        base, exponent = _digits(node.base), _digits(node.exp)
+        if base is None or exponent is None:
+            return None
+        return math.inf if exponent > 15 else max(base, 1.0) * 10**exponent
+    if isinstance(node, (sympy.factorial, sympy.binomial)):
+        n = _digits(node.args[0])
+        if n is None:
+            return None
+        return math.inf if n > 15 else 10**n * max(n, 1.0)
+    if isinstance(node, sympy.Mul):
+        parts = [_digits(arg) for arg in node.args]
+        return None if None in parts else sum(parts)
+    if isinstance(node, sympy.Add):
+        parts = [_digits(arg) for arg in node.args]
+        return None if None in parts else max(parts, default=0.0) + 1.0
+    sizes = [_digits(arg) for arg in node.args]
+    return max([size for size in sizes if size is not None], default=1.0)
+
+
+def _check_size(expr: Any) -> None:
+    if not isinstance(expr, sympy.Basic):
+        return
+    for node in sympy.preorder_traversal(expr):
+        digits = _digits(node)
+        if digits is not None and digits > MAX_RESULT_DIGITS:
+            raise MathToolError(
+                f"Expression is too large to evaluate (over {MAX_RESULT_DIGITS} digits)."
+            )
+        if isinstance(node, sympy.Pow) and node.base.free_symbols:
+            exponent = _digits(node.exp)
+            if exponent is not None and (exponent > 15 or 10**exponent > MAX_SYMBOLIC_EXPONENT):
+                raise MathToolError(
+                    f"Exponents of symbolic terms are limited to {MAX_SYMBOLIC_EXPONENT}."
+                )
 
 
 def parse_math_expression(expression: str) -> sympy.Expr:
@@ -87,14 +162,14 @@ def parse_math_expression(expression: str) -> sympy.Expr:
         if banned in lowered:
             raise MathToolError("Expression contains disallowed constructs.")
     try:
-        expr = parse_expr(
-            text,
-            local_dict=dict(_ALLOWED_SYMBOLS),
-            global_dict={},
-            transformations=_TRANSFORMATIONS,
-            evaluate=True,
-        )
+        with sympy.evaluate(False):
+            unevaluated = _parse(text, evaluate=False)
     except Exception as exc:  # sympy raises varied parse errors
+        raise MathToolError(f"Could not parse expression: {exc}") from exc
+    _check_size(unevaluated)
+    try:
+        expr = _parse(text, evaluate=True)
+    except Exception as exc:
         raise MathToolError(f"Could not parse expression: {exc}") from exc
     if not isinstance(expr, sympy.Basic):
         raise MathToolError("Parsed value is not a symbolic expression.")

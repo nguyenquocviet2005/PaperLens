@@ -8,7 +8,7 @@ from typing import Literal
 from uuid import uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 
 from app.config import Settings, get_settings
 from app.db.models import GuestSession
@@ -189,9 +189,26 @@ def consume_guest_quota(
         if images and snapshot.images_remaining < images:
             raise _quota_error("images", snapshot)
 
-        row.queries_used = int(row.queries_used or 0) + queries
-        row.papers_used = int(row.papers_used or 0) + papers
-        row.images_used = int(row.images_used or 0) + images
-        session.add(row)
-        session.flush()
+        # Conditional UPDATE so concurrent requests cannot overshoot the limits.
+        result = session.execute(
+            update(GuestSession)
+            .where(
+                GuestSession.user_id == user_id,
+                func.coalesce(GuestSession.queries_used, 0) + queries <= cfg.guest_max_queries,
+                func.coalesce(GuestSession.papers_used, 0) + papers <= cfg.guest_max_papers,
+                func.coalesce(GuestSession.images_used, 0) + images <= cfg.guest_max_images,
+            )
+            .values(
+                queries_used=func.coalesce(GuestSession.queries_used, 0) + queries,
+                papers_used=func.coalesce(GuestSession.papers_used, 0) + papers,
+                images_used=func.coalesce(GuestSession.images_used, 0) + images,
+            )
+            .execution_options(synchronize_session=False)
+        )
+        session.refresh(row)
+        if result.rowcount != 1:
+            raise _quota_error(
+                "queries" if queries else "papers" if papers else "images",
+                _snapshot(row, cfg),
+            )
         return _snapshot(row, cfg)
