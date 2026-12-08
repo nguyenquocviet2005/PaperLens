@@ -1,11 +1,10 @@
 name: CI
 
-# Pull requests and feature branches. Pushes to master run the same jobs from
-# deploy.yml (workflow_call), so a release never ships untested code.
+# Pull requests and every push, master included. deploy.yml (manual only) also calls
+# these jobs (workflow_call), so a release never ships untested code.
 on:
   pull_request:
   push:
-    branches-ignore: [master]
   workflow_call:
 
 permissions:

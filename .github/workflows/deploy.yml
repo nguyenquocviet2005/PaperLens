@@ -1,15 +1,14 @@
 name: Deploy
 
-# Every push to master: CI, then the API (if backend code or infra changed) and the
-# UI (if the frontend changed). Fully automatic; safety comes from:
+# DISABLED for automatic runs (2026-12-08): production now runs locally (infra/local),
+# so pushes to master no longer deploy to AWS. Kept as a manual workflow for the AWS
+# stack in infra/prod. When run, it does CI, then the API and/or the UI; safety comes from:
 #   - CI must pass first;
 #   - deploy_aws.py refuses a Terraform plan that touches anything except the API
 #     task definition and service (other infra changes need a local, reviewed apply);
 #   - the ECS circuit breaker rolls back a release whose tasks fail health checks;
 #   - a smoke test hits /health through the public URL.
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
     inputs:
       target:

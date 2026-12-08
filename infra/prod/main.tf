@@ -91,6 +91,7 @@ locals {
     SUPABASE_AUTH_URL    = local.supabase_auth_url
     SUPABASE_JWKS_URL    = "${local.supabase_auth_url}/auth/v1/.well-known/jwks.json"
     GUEST_TRIAL_ENABLED  = "true"
+    TRUST_PROXY_HEADERS  = "true" # rate limits key on the client IP the ALB appends
     CORS_ALLOWED_ORIGINS = join(",", concat([local.ui_origin], var.extra_cors_origins))
     PAPERLENS_API_BASE   = local.api_origin
   }

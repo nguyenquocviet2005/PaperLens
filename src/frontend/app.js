@@ -294,9 +294,31 @@ function protectMath(value = "") {
   code.forEach((block, index) => { text = text.replace(`PAPERLENSCODEBLOCK${index}TOKEN`, block); });
   return text;
 }
+let purifyHooked = false;
+function hookPurify() {
+  if (purifyHooked || !window.DOMPurify) return;
+  purifyHooked = true;
+  // Replies can be steered by text inside an uploaded PDF. An off-site image would be
+  // fetched without a click and could carry chat data in its URL, so only data:/blob:
+  // images render (the CSP enforces the same); links open in a new tab without referrer.
+  DOMPurify.addHook("afterSanitizeAttributes", node => {
+    if (node.tagName === "IMG") {
+      node.removeAttribute("srcset");
+      if (!/^(data:image\/|blob:)/i.test(node.getAttribute("src") || "")) {
+        node.removeAttribute("src");
+        node.setAttribute("alt", "[image removed]");
+      }
+    } else if (node.tagName === "A" && node.hasAttribute("href")) {
+      node.setAttribute("target", "_blank");
+      node.setAttribute("rel", "noopener noreferrer nofollow");
+      node.removeAttribute("ping");
+    }
+  });
+}
 function markdownHtml(value = "") {
   const protectedValue = protectMath(value);
   if (!window.marked || !window.DOMPurify) return escapeHtml(value).replace(/\n/g, "<br>");
+  hookPurify();
   return DOMPurify.sanitize(marked.parse(protectedValue, { gfm: true, breaks: true }));
 }
 function renderMath(root) {

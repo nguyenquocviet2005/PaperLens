@@ -89,7 +89,7 @@ def test_code_tool_returns_recoverable_feedback_for_unknown_language():
 
 
 class _StructuredModel:
-    def with_structured_output(self, schema):
+    def with_structured_output(self, schema, **kwargs):
         assert schema is SectionTextEnrichment
         return self
 

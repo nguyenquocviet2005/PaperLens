@@ -64,21 +64,24 @@ def current_user(
         issuer = f"{settings.supabase_auth_url.rstrip('/')}/auth/v1"
     options = {"require": ["exp", "sub"]}
     kwargs = {
-        "algorithms": ["HS256", "RS256", "ES256"],
         "audience": settings.supabase_jwt_audience,
         "issuer": issuer,
         "options": options,
     }
     try:
         if settings.supabase_jwt_secret:
-            claims = jwt.decode(token, settings.supabase_jwt_secret, **kwargs)
+            claims = jwt.decode(
+                token, settings.supabase_jwt_secret, algorithms=["HS256"], **kwargs
+            )
         elif settings.supabase_jwks_url or settings.supabase_auth_url:
             jwks_url = settings.supabase_jwks_url or (
                 f"{settings.supabase_auth_url.rstrip('/')}"
                 "/auth/v1/.well-known/jwks.json"
             )
             signing_key = _jwk_client(jwks_url).get_signing_key_from_jwt(token)
-            claims = jwt.decode(token, signing_key.key, **kwargs)
+            claims = jwt.decode(
+                token, signing_key.key, algorithms=["RS256", "ES256"], **kwargs
+            )
         else:
             raise _unauthorized("Authentication is enabled but Supabase Auth is not configured")
     except HTTPException:

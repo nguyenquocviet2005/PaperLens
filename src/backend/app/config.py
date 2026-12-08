@@ -140,6 +140,10 @@ class Settings(BaseSettings):
     llm_base_url: str | None = None
     llm_timeout_seconds: float = 60.0
     llm_max_retries: int = 2
+    # How structured answers are requested. json_schema suits hosted APIs; self-hosted
+    # grammar-constrained decoding (Ollama/llama.cpp) can loop on JSON whitespace until
+    # max_tokens, so local setups use function_calling (see infra/local/local.env).
+    llm_structured_output_method: Literal["json_schema", "function_calling"] = "json_schema"
 
     paperlens_api_base: str = "http://127.0.0.1:8000"
     cors_allowed_origins: str = (
@@ -156,6 +160,19 @@ class Settings(BaseSettings):
     # CloudWatch Embedded Metric Format lines on stdout (namespace "PaperLens").
     metrics_enabled: bool = False
     allow_paid_evaluation: bool = False
+
+    # Request rate limits (app/infrastructure/ratelimit.py), per process. "ai" covers every
+    # endpoint that calls a model or an embedding API. Limits per client IP are
+    # RATE_LIMIT_IP_MULTIPLIER times the per-user ones (an office shares one IP).
+    rate_limit_enabled: bool = True
+    # Behind the ALB: take the client address from the last X-Forwarded-For entry.
+    trust_proxy_headers: bool = False
+    rate_limit_guest_sessions_per_hour: int = 5
+    rate_limit_guest_sessions_per_day: int = 20
+    rate_limit_ai_per_minute: int = 12
+    rate_limit_ai_per_day: int = 400
+    rate_limit_uploads_per_hour: int = 20
+    rate_limit_ip_multiplier: int = 3
 
     # Unified agent request/response safety limits (deterministic guardrails).
     agent_max_message_chars: int = 8000

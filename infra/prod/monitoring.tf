@@ -362,3 +362,32 @@ resource "aws_cloudwatch_dashboard" "main" {
     ]
   })
 }
+
+resource "aws_cloudwatch_metric_alarm" "llm_token_spike" {
+  alarm_name          = "${local.name}-llm-token-spike"
+  alarm_description   = "Model input tokens over var.llm_tokens_alarm_per_hour in one hour: abuse or a runaway loop"
+  namespace           = local.app_ns
+  metric_name         = "LLMInputTokens"
+  statistic           = "Sum"
+  period              = 3600
+  evaluation_periods  = 1
+  threshold           = var.llm_tokens_alarm_per_hour
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alarms.arn]
+  ok_actions          = [aws_sns_topic.alarms.arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "rate_limited" {
+  alarm_name          = "${local.name}-rate-limited"
+  alarm_description   = "50+ requests rejected by the app rate limits in 15 minutes"
+  namespace           = local.app_ns
+  metric_name         = "RateLimited"
+  statistic           = "Sum"
+  period              = 900
+  evaluation_periods  = 1
+  threshold           = 50
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alarms.arn]
+}

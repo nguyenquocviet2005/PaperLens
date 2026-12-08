@@ -56,6 +56,7 @@ from app.infrastructure.accelerator import accelerator_status
 from app.research.discovery import DiscoveryError, discover_papers, find_library_duplicates
 from app.rag.embeddings import index_paper_chunks
 from app.harness.guardrails import GuardrailError, validate_agent_input
+from app.infrastructure.ratelimit import limit_ai, limit_guest_sessions, limit_uploads
 from app.rag.qa import answer_paper_question
 from app.research.research_graph import run_research
 from app.rag.retrieval import retrieve
@@ -124,7 +125,7 @@ def capabilities(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
     }
 
 
-@router.post("/auth/guest", response_model=GuestSessionResponse)
+@router.post("/auth/guest", response_model=GuestSessionResponse, dependencies=[Depends(limit_guest_sessions)])
 def create_guest_auth(settings: Settings = Depends(get_settings)) -> GuestSessionResponse:
     """Issue a browser-bound anonymous trial session with hard usage quotas."""
     access_token, user_id, snapshot = create_guest_session(settings)
@@ -214,7 +215,7 @@ def list_papers(
     return PaperLibraryResponse(count=len(items), papers=items)
 
 
-@router.post("/papers", response_model=IngestionResponse)
+@router.post("/papers", response_model=IngestionResponse, dependencies=[Depends(limit_uploads)])
 async def upload_paper(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
@@ -301,7 +302,7 @@ async def upload_paper(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         logger.exception("Ingestion failed")
-        raise HTTPException(status_code=500, detail=f"Ingestion failed: {exc}") from exc
+        raise HTTPException(status_code=500, detail="Ingestion failed") from exc
 
 
 @router.get("/jobs/{job_id}", response_model=JobStatusResponse)
@@ -526,7 +527,7 @@ def get_asset_content(
     )
 
 
-@router.post("/papers/{paper_id}/index")
+@router.post("/papers/{paper_id}/index", dependencies=[Depends(limit_ai)])
 def index_paper(
     paper_id: str,
     body: IndexRequest | None = None,
@@ -539,7 +540,7 @@ def index_paper(
     return index_paper_chunks(paper_id, settings=settings, force=force)
 
 
-@router.post("/retrieve")
+@router.post("/retrieve", dependencies=[Depends(limit_ai)])
 def retrieve_endpoint(
     body: RetrieveRequest,
     settings: Settings = Depends(get_settings),
@@ -593,7 +594,7 @@ def list_chunks(
         }
 
 
-@router.post("/papers/{paper_id}/qa")
+@router.post("/papers/{paper_id}/qa", dependencies=[Depends(limit_ai)])
 def paper_qa(
     paper_id: str,
     body: QARequest,
@@ -619,7 +620,7 @@ def paper_qa(
     }
 
 
-@router.post("/discover")
+@router.post("/discover", dependencies=[Depends(limit_ai)])
 def discover_endpoint(
     body: DiscoverRequest,
     settings: Settings = Depends(get_settings),
@@ -650,7 +651,7 @@ def discover_endpoint(
     return payload
 
 
-@router.post("/compare")
+@router.post("/compare", dependencies=[Depends(limit_ai)])
 def compare_endpoint(
     body: CompareRequest,
     settings: Settings = Depends(get_settings),
@@ -676,7 +677,7 @@ def compare_endpoint(
     return result.model_dump(mode="json")
 
 
-@router.post("/research")
+@router.post("/research", dependencies=[Depends(limit_ai)])
 def research_endpoint(
     body: ResearchRequest,
     settings: Settings = Depends(get_settings),
@@ -698,7 +699,7 @@ def research_endpoint(
     return report.model_dump(mode="json")
 
 
-@router.post("/agent", response_model=AgentResponse)
+@router.post("/agent", response_model=AgentResponse, dependencies=[Depends(limit_ai)])
 def agent_endpoint(
     body: AgentRequest,
     settings: Settings = Depends(get_settings),
@@ -752,7 +753,7 @@ def agent_endpoint(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@router.post("/agent/stream")
+@router.post("/agent/stream", dependencies=[Depends(limit_ai)])
 def agent_stream_endpoint(
     body: AgentRequest,
     settings: Settings = Depends(get_settings),
@@ -896,7 +897,7 @@ def delete_agent_conversation_endpoint(
     return Response(status_code=204)
 
 
-@router.post("/papers/{paper_id}/enrich", response_model=EnrichResponse)
+@router.post("/papers/{paper_id}/enrich", response_model=EnrichResponse, dependencies=[Depends(limit_ai)])
 def enrich_paper(
     paper_id: str,
     body: EnrichRequest,

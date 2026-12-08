@@ -112,3 +112,21 @@ variable "aux_llm_model" {
   type        = string
   default     = ""
 }
+
+variable "waf_requests_per_5min" {
+  description = "WAF: requests per client IP per 5 minutes before blocking (job polling included)."
+  type        = number
+  default     = 1500
+}
+
+variable "waf_guest_sessions_per_5min" {
+  description = "WAF: POST /auth/guest per client IP per 5 minutes (AWS minimum is 10)."
+  type        = number
+  default     = 10
+}
+
+variable "llm_tokens_alarm_per_hour" {
+  description = "Alarm when model input tokens across all users exceed this in one hour (spend spike)."
+  type        = number
+  default     = 2000000
+}
