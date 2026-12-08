@@ -63,7 +63,9 @@ def enrich_cleaned_text(
         section = " › ".join(element.section_path) or "Document"
         grouped[section].append(element)
 
-    structured = _model(settings).with_structured_output(SectionTextEnrichment)
+    structured = _model(settings).with_structured_output(
+        SectionTextEnrichment, method=settings.llm_structured_output_method
+    )
     results: list[dict[str, Any]] = []
     total_chars = 0
     model_name = settings.text_enrichment_model or settings.luna_model or settings.llm_model

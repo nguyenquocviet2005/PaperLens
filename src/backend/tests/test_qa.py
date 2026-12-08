@@ -177,6 +177,11 @@ def test_supported_numbers_keep_confidence():
     assert unsupported_numbers("BERT-large has 110M parameters.", ["Total Parameters=340M"]) == ["110"]
     # Citation labels and list markers are not claims.
     assert unsupported_numbers("1. Eight heads [Page 12, Section 3.2 #9f3a]", evidence) == []
+    # A label id left bare, without its brackets (seen in real model output).
+    assert unsupported_numbers("Eight heads #9938.", evidence) == []
+    assert unsupported_numbers("Eight heads. #b05b [Section 3 #b05b]", evidence) == []
+    # Stripping the id must not hide a real unsupported number next to it.
+    assert unsupported_numbers("It uses 64 heads #9938.", evidence) == ["64"]
     # A number the user asked about may be repeated.
     assert unsupported_numbers("No, not 64.", evidence, question="Is it 64 heads?") == []
 
@@ -241,3 +246,51 @@ def test_tool_callers_keep_no_qa_state(qa_env: Settings):
                           conversation_id="tool-call")
     with session_scope(qa_env) as session:
         assert AgentConversationRepository(session).get_with_messages("tool-call") is None
+
+
+def test_loosely_copied_citation_labels_resolve_by_unique_id():
+    from app.rag.qa import resolve_citation_label
+
+    allowed = {
+        "[Page 7, Section 5 Training #f180]": 1,
+        "[Page 4, Section 3.1 Pre-training BERT #80fe]": 2,
+        "[Table, Page 7 #ab12]": 3,
+        "[Table, Page 8 #ab12cd]": 4,
+    }
+    assert resolve_citation_label("[Page 7, Section 5 Training #f180]", allowed) == "[Page 7, Section 5 Training #f180]"
+    assert resolve_citation_label("80fe", allowed) == "[Page 4, Section 3.1 Pre-training BERT #80fe]"
+    assert resolve_citation_label("[Page 7, Section 6.1 Machine Translation #f180]", allowed) == (
+        "[Page 7, Section 5 Training #f180]")
+    assert resolve_citation_label("#ab12cd", allowed) == "[Table, Page 8 #ab12cd]"
+    assert resolve_citation_label("[Page 9 #dead]", allowed) is None   # unknown id
+    assert resolve_citation_label("Page 7", allowed) is None           # no id at all
+
+
+@pytest.mark.parametrize("method", ["json_schema", "function_calling"])
+def test_structured_output_method_comes_from_settings(monkeypatch, method):
+    import langchain_openai
+
+    from app.rag.qa import EvidenceItem, _llm_synthesize
+
+    seen: dict[str, object] = {}
+
+    class FakeChat:
+        def __init__(self, **kwargs):
+            pass
+
+        def with_structured_output(self, schema, **kwargs):
+            seen.update(kwargs)
+            from langchain_core.runnables import RunnableLambda
+
+            return RunnableLambda(
+                lambda _prompt: {"answer": "ok [Page 1 #ab12]", "confidence": "high",
+                                 "used_citation_labels": ["[Page 1 #ab12]"]}
+            )
+
+    monkeypatch.setattr(langchain_openai, "ChatOpenAI", FakeChat)
+    settings = Settings(_env_file=None, llm_api_key="k", llm_model="m",
+                        llm_structured_output_method=method)
+    evidence = [EvidenceItem(chunk_id="c1", text="Eight heads.", citation="[Page 1 #ab12]")]
+    result = _llm_synthesize(question="How many heads?", evidence=evidence, settings=settings)
+    assert seen["method"] == method
+    assert result.answer.startswith("ok")

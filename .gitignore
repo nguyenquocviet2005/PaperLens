@@ -34,6 +34,7 @@ build/
 runtime/outputs/*
 !runtime/outputs/.gitkeep
 runtime/data/*
+runtime/local_infra/
 !runtime/data/.gitkeep
 src/frontend/config.js
 *.pdf
@@ -53,3 +54,8 @@ crash.log
 infra/prod/prod.auto.tfvars
 src/frontend/dist/
 .vercel/
+runtime/tiktoken_cache/
+src/backend/runtime/
+# Raw benchmark outputs are large and regenerable; summaries are committed.
+src/backend/evaluation/results/answer_verification/evidence.jsonl
+src/backend/evaluation/results/chunking_bench/

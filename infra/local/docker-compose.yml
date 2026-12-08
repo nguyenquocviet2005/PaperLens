@@ -1,0 +1,42 @@
+# Local AI infrastructure for PaperLens: every model runs on this machine, no external API.
+#
+#   postgres   pgvector store + app metadata (replaces Supabase)
+#   embeddings Text Embeddings Inference on CPU (same server type as the prod ECS sidecar)
+#
+# The LLM and the vision model run in Ollama on the host GPU (see up.sh); keeping the
+# embedder on CPU leaves the 8 GB GPU to the 8B LLM.
+name: paperlens-local
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: paperlens
+      POSTGRES_PASSWORD: paperlens-local
+      POSTGRES_DB: paperlens
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperlens -d paperlens"]
+      interval: 5s
+      retries: 20
+
+  # Same image tag and --auto-truncate as the prod ECS sidecar (infra/prod/ecs.tf): without
+  # it TEI rejects chunks over the model's 512-token limit and indexing fails.
+  embeddings:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4
+    command: ["--model-id", "${EMBEDDING_MODEL_ID:-BAAI/bge-small-en-v1.5}", "--max-client-batch-size", "64", "--auto-truncate"]
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - tei-cache:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/health || exit 1"]
+      interval: 10s
+      retries: 60
+
+volumes:
+  pgdata:
+  tei-cache:
