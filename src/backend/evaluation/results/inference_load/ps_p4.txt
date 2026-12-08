@@ -1,0 +1,5 @@
+Wed Dec  9 01:38:31 AM +07 2026
+NAME                     ID              SIZE     PROCESSOR          UNTIL               
+qwen3-8b-local:latest    91c567cab804    11 GB    31%/69% CPU/GPU    29 minutes from now    
+memory.used [MiB]
+6826 MiB
