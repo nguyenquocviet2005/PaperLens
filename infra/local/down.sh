@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Stop the local PaperLens stack. Data (Postgres volume, TEI model cache, uploads) is kept;
+# Stop the local PaperLens stack. Data (Postgres, Prometheus and Grafana volumes, uploads) is kept;
 # add --purge to also delete the docker volumes.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 RUN="$(cd "$HERE/../.." && pwd)/runtime/local_infra"
-for svc in backend frontend; do
+for svc in backend frontend vllm; do
   if [[ -f "$RUN/$svc.pid" ]]; then
     kill "$(cat "$RUN/$svc.pid")" 2>/dev/null && echo "stopped $svc"
     rm -f "$RUN/$svc.pid"

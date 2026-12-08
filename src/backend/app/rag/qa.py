@@ -7,7 +7,7 @@ import re
 from typing import Any, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.config import Settings, get_settings
 from app.infrastructure.observability import emit_metrics, llm_callbacks, trace_config
@@ -51,11 +51,30 @@ class QAAnswer(BaseModel):
     diagnostics: dict[str, Any] = Field(default_factory=dict)
 
 
+# Array caps sent to the model as JSON-schema maxItems. Grammar-constrained decoders (vLLM
+# xgrammar, llama.cpp) enforce them; without a cap a model can repeat one citation label
+# until max_tokens (seen on ~4% of QASPER answers), which loses the whole answer.
+MAX_CITATION_LABELS = 10
+MAX_LIMITATIONS = 5
+
+
 class GroundedSynthesis(BaseModel):
     answer: str
     confidence: Literal["high", "medium", "low", "insufficient"]
-    used_citation_labels: list[str] = Field(default_factory=list)
-    limitations: list[str] = Field(default_factory=list)
+    used_citation_labels: list[str] = Field(
+        default_factory=list, json_schema_extra={"maxItems": MAX_CITATION_LABELS})
+    limitations: list[str] = Field(
+        default_factory=list, json_schema_extra={"maxItems": MAX_LIMITATIONS})
+
+    @field_validator("used_citation_labels", "limitations", mode="before")
+    @classmethod
+    def _dedupe_and_cap(cls, value: Any, info: Any) -> Any:
+        """Backends that ignore maxItems may still send long lists: keep, don't fail."""
+        if not isinstance(value, list):
+            return value
+        cap = MAX_CITATION_LABELS if info.field_name == "used_citation_labels" else MAX_LIMITATIONS
+        return list(dict.fromkeys(value))[:cap] if all(isinstance(v, str) for v in value) \
+            else value[:cap]
 
 
 class ConversationTurn(BaseModel):
@@ -197,6 +216,22 @@ def unsupported_numbers(answer: str, evidence_texts: list[str], question: str = 
     return list(dict.fromkeys(missing))
 
 
+def citation_constrained_schema(labels: list[str]) -> type[GroundedSynthesis]:
+    """GroundedSynthesis whose used_citation_labels must be 1..MAX of these exact labels."""
+    from pydantic import create_model
+
+    unique = tuple(dict.fromkeys(labels))
+    if not unique:
+        return GroundedSynthesis
+    return create_model(
+        "GroundedSynthesis",
+        __base__=GroundedSynthesis,
+        used_citation_labels=(list[Literal[unique]], Field(
+            default_factory=list,
+            json_schema_extra={"minItems": 1, "maxItems": MAX_CITATION_LABELS})),
+    )
+
+
 def _llm_synthesize(
     *,
     question: str,
@@ -221,8 +256,10 @@ def _llm_synthesize(
     }
     if settings.llm_base_url:
         kwargs["base_url"] = settings.llm_base_url
+    schema = (citation_constrained_schema([item.citation for item in evidence])
+              if settings.llm_constrain_citations else GroundedSynthesis)
     structured = ChatOpenAI(**kwargs, callbacks=llm_callbacks()).with_structured_output(
-        GroundedSynthesis, method=settings.llm_structured_output_method
+        schema, method=settings.llm_structured_output_method
     )
     prompt = ChatPromptTemplate.from_messages(
         [
@@ -252,6 +289,8 @@ def _llm_synthesize(
         {"input": question, "context": context, "resolved": resolved},
         config=trace_config("paperlens-grounded-qa", evidence_units=len(evidence)),
     )
+    if isinstance(result, BaseModel):
+        result = result.model_dump()
     return GroundedSynthesis.model_validate(result)
 
 

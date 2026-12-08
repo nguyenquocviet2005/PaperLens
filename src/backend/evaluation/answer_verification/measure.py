@@ -189,22 +189,6 @@ class _Transient(Exception):
     pass
 
 
-def _constrained_schema(qa, labels: list[str]):
-    """GroundedSynthesis whose citation labels are an enum of this question's labels.
-
-    With a JSON-schema-constrained backend (Ollama/llama.cpp grammar, vLLM xgrammar), the
-    model cannot emit a label outside the list: decoding masks every other token.
-    """
-    from typing import Literal
-
-    from pydantic import Field, create_model
-
-    return create_model(
-        "GroundedSynthesis", __base__=qa.GroundedSynthesis,
-        used_citation_labels=(list[Literal[tuple(labels)]], Field(default_factory=list)),
-    )
-
-
 def answer(limit: int | None, model: str, base_url: str, key_env: str, mock: bool,
            min_interval: float, out_name: str, constrained: bool = False) -> None:
     import app.rag.qa as qa
@@ -227,6 +211,7 @@ def answer(limit: int | None, model: str, base_url: str, key_env: str, mock: boo
         llm_model=model, llm_api_key=key, llm_base_url=base_url,
         llm_max_retries=0, llm_timeout_seconds=180, qa_query_rewrite=False,
         metrics_enabled=False, langsmith_tracing=False,
+        llm_constrain_citations=constrained,  # the production option (app.config)
     )
 
     current: dict[str, Any] = {}
@@ -242,10 +227,6 @@ def answer(limit: int | None, model: str, base_url: str, key_env: str, mock: boo
         if mock:
             syn = _mock_synthesis(question, evidence)
         else:
-            base_schema = qa.GroundedSynthesis
-            if constrained:
-                qa.GroundedSynthesis = _constrained_schema(
-                    qa, [item["citation"] for item in current["row"]["results"]])
             try:
                 syn = original(question=question, evidence=evidence, settings=settings,
                                standalone_query=standalone_query)
@@ -257,8 +238,6 @@ def answer(limit: int | None, model: str, base_url: str, key_env: str, mock: boo
                     raise _Transient(f"{name}: {exc}") from exc
                 current["synth_error"] = f"{name}: {str(exc)[:300]}"
                 raise
-            finally:
-                qa.GroundedSynthesis = base_schema
         current["raw"] = syn.model_dump()
         return syn
 

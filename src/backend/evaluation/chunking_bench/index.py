@@ -53,17 +53,27 @@ MODELS = {
         query_prompt="Represent this sentence for searching relevant passages: ",
     ),
     "qwen3-0.6b": dict(name="Qwen/Qwen3-Embedding-0.6B", query_prompt_name="query", max_seq=1024),
+    # 4B in fp16 (~8 GB) does not fit an 8 GB GPU; int8 weights (bitsandbytes) take ~4.5 GB.
+    "qwen3-0.6b-int8": dict(name="Qwen/Qwen3-Embedding-0.6B", query_prompt_name="query",
+                            max_seq=1024, int8=True),  # control: what int8 alone costs
+    "qwen3-4b-int8": dict(name="Qwen/Qwen3-Embedding-4B", query_prompt_name="query", max_seq=1024,
+                          int8=True),
 }
 
 
 @lru_cache(maxsize=2)
-def st_model(name: str, max_seq: int | None = None):
+def st_model(name: str, max_seq: int | None = None, int8: bool = False):
     import torch
     from sentence_transformers import SentenceTransformer
 
     kwargs = {}
     if "Qwen3" in name:
         kwargs["model_kwargs"] = {"torch_dtype": torch.float16}
+    if int8:
+        from transformers import BitsAndBytesConfig
+
+        kwargs["model_kwargs"]["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True)
+        kwargs["model_kwargs"]["device_map"] = "cuda"
     m = SentenceTransformer(name, device="cuda", **kwargs)
     if max_seq:
         m.max_seq_length = max_seq
@@ -72,13 +82,13 @@ def st_model(name: str, max_seq: int | None = None):
 
 def encode(model_key: str, texts: list[str], is_query: bool, batch_size: int = 64) -> np.ndarray:
     spec = MODELS[model_key]
-    m = st_model(spec["name"], spec.get("max_seq"))
+    m = st_model(spec["name"], spec.get("max_seq"), spec.get("int8", False))
     kwargs = {}
     if is_query and spec.get("query_prompt"):
         kwargs["prompt"] = spec["query_prompt"]
     if is_query and spec.get("query_prompt_name"):
         kwargs["prompt_name"] = spec["query_prompt_name"]
-    bs = 16 if "Qwen3" in spec["name"] else batch_size
+    bs = (4 if spec.get("int8") else 16) if "Qwen3" in spec["name"] else batch_size
     return m.encode(texts, batch_size=bs, normalize_embeddings=True, convert_to_numpy=True, **kwargs)
 
 

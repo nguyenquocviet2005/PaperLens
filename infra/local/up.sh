@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Start PaperLens on local models only:
-#   Ollama (host GPU)   qwen3-8b-local (LLM, agent tools)  +  qwen2.5vl:3b (vision enrichment)
-#   docker compose      Postgres/pgvector (:54329)  +  TEI embeddings bge-small (:8081)
-#   backend             uvicorn on :8000 with local.env
+#   vLLM (host GPU)     Qwen3-8B AWQ (LLM, agent tools) on :8001          (vllm_serve.sh)
+#   Ollama              qwen2.5vl:3b (vision enrichment, on demand; runs on CPU while vLLM
+#                       holds the GPU) + qwen3-8b-local (judge for the evaluations)
+#   docker compose      Postgres/pgvector (:54329), ONNX embeddings bge-small (:8081),
+#                       Prometheus (:9090), Grafana (:3001), GPU exporter (:9835)
+#   backend             uvicorn on :8000 with local.env, Prometheus metrics on /metrics
 #   frontend            static UI on :3000
 # Logs: runtime/local_infra/{backend,frontend}.log      Stop: infra/local/down.sh
 set -euo pipefail
@@ -31,8 +34,11 @@ EOF
   ollama create qwen3-8b-local -f "$RUN/Modelfile.qwen3-local"
 fi
 
-# 2. Postgres + TEI.
-docker compose -f "$HERE/docker-compose.yml" up -d
+# 2. LLM server (vLLM) on the GPU. Started before anything else touches the GPU.
+"$HERE/vllm_serve.sh"
+
+# 3. Postgres, embeddings, monitoring.
+docker compose -f "$HERE/docker-compose.yml" up -d --build
 echo -n "waiting for postgres and embeddings"
 for _ in $(seq 1 90); do
   st="$(docker compose -f "$HERE/docker-compose.yml" ps --format '{{.Service}}={{.Health}}' | tr '\n' ' ')"
@@ -41,7 +47,7 @@ for _ in $(seq 1 90); do
 done
 echo " $st"
 
-# 3. Backend (creates the schema on startup; PGVector enables the vector extension).
+# 4. Backend (creates the schema on startup; PGVector enables the vector extension).
 if ! curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
   cd "$ROOT/src/backend"
   setsid nohup .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 \
@@ -49,7 +55,7 @@ if ! curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
   echo $! > "$RUN/backend.pid"
 fi
 
-# 4. Frontend: static files plus a generated config.js pointing at the local API.
+# 5. Frontend: static files plus a generated config.js pointing at the local API.
 mkdir -p "$RUN/frontend"
 cp -r "$ROOT/src/frontend/." "$RUN/frontend/"
 sed -e 's|${PAPERLENS_API_URL}|http://127.0.0.1:8000|' -e 's|${SUPABASE_AUTH_URL}||' \
@@ -68,3 +74,4 @@ done
 echo
 curl -fsS http://127.0.0.1:8000/health && echo
 echo "UI:  http://127.0.0.1:3000     API: http://127.0.0.1:8000/docs"
+echo "Grafana: http://127.0.0.1:3001  Prometheus: http://127.0.0.1:9090"

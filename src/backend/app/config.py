@@ -144,6 +144,11 @@ class Settings(BaseSettings):
     # grammar-constrained decoding (Ollama/llama.cpp) can loop on JSON whitespace until
     # max_tokens, so local setups use function_calling (see infra/local/local.env).
     llm_structured_output_method: Literal["json_schema", "function_calling"] = "json_schema"
+    # Restrict used_citation_labels to this question's evidence labels (a JSON-schema enum,
+    # at least one item). Grammar-constrained servers (vLLM, Ollama) then cannot emit an
+    # unknown label or an empty list; judge-scored accuracy on QASPER rose 0.64 -> 0.75
+    # with Ollama (evaluation/results/answer_correctness/README.md).
+    llm_constrain_citations: bool = False
 
     paperlens_api_base: str = "http://127.0.0.1:8000"
     cors_allowed_origins: str = (
@@ -157,8 +162,11 @@ class Settings(BaseSettings):
     langsmith_tracing: bool = False
     # "json" in production: one JSON object per line, with the request id.
     log_format: Literal["text", "json"] = "text"
-    # CloudWatch Embedded Metric Format lines on stdout (namespace "PaperLens").
+    # Application metrics. "emf": CloudWatch Embedded Metric Format lines on stdout
+    # (namespace "PaperLens", the AWS deployment). "prometheus": counters and histograms
+    # served at GET /metrics (the local stack, scraped by infra/local/monitoring).
     metrics_enabled: bool = False
+    metrics_backend: Literal["emf", "prometheus"] = "emf"
     allow_paid_evaluation: bool = False
 
     # Request rate limits (app/infrastructure/ratelimit.py), per process. "ai" covers every

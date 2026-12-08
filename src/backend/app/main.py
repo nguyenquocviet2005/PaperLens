@@ -36,6 +36,13 @@ app.add_middleware(
 app.add_middleware(RequestContextMiddleware)
 app.include_router(router)
 
+if settings.metrics_enabled and settings.metrics_backend == "prometheus":
+    from prometheus_client import make_asgi_app
+
+    # Prometheus scrape endpoint. The local stack binds the API to 127.0.0.1; a public
+    # deployment would keep this off or behind the load balancer's allow list.
+    app.mount("/metrics", make_asgi_app())
+
 
 @app.on_event("startup")
 def _startup() -> None:

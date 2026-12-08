@@ -1,0 +1,8 @@
+onnxruntime==1.32.0
+onnx==1.23.2
+tokenizers==0.23.3
+numpy==2.5.5
+fastapi==0.165.2
+uvicorn==0.56.0
+prometheus-client==0.26.0
+huggingface-hub==1.33.0

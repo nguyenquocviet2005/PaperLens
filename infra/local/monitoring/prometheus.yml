@@ -1,0 +1,18 @@
+# Scraped from the host network (Prometheus runs with network_mode: host), because the
+# backend and vLLM run as host processes bound to 127.0.0.1.
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: backend          # FastAPI app: requests, QA, retrieval, LLM calls, ingest
+    metrics_path: /metrics/
+    static_configs: [{targets: ["127.0.0.1:8000"]}]
+  - job_name: vllm             # LLM server: TTFT, queue, KV cache, tokens
+    static_configs: [{targets: ["127.0.0.1:8001"]}]
+  - job_name: embeddings       # ONNX Runtime embedding server
+    static_configs: [{targets: ["127.0.0.1:8081"]}]
+  - job_name: gpu              # nvidia-smi exporter: memory, utilization, power, temperature
+    static_configs: [{targets: ["127.0.0.1:9835"]}]
+  - job_name: prometheus
+    static_configs: [{targets: ["127.0.0.1:9090"]}]
