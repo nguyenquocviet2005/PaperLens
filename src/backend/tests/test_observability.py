@@ -137,3 +137,48 @@ def test_guardrail_blocks_are_counted(metrics_on, capsys):
     GuardrailError("no", code="exfiltration_pattern")
     (record,) = _emf_lines(capsys)
     assert record["Code"] == "exfiltration_pattern" and record["GuardrailBlocks"] == 1
+
+
+@pytest.fixture()
+def prometheus_on(monkeypatch):
+    from prometheus_client import CollectorRegistry
+
+    registry = CollectorRegistry()  # families register on first use, so start clean
+    monkeypatch.setattr(obs, "PROM_REGISTRY", registry)
+    monkeypatch.setattr(obs, "_prom_families", {})
+    settings = Settings(database_url="sqlite:///:memory:", metrics_enabled=True,
+                        metrics_backend="prometheus")
+    monkeypatch.setattr(obs, "get_settings", lambda: settings)
+    return registry
+
+
+def test_prometheus_counters_and_histograms(prometheus_on, capsys):
+    reg = prometheus_on
+    obs.emit_metrics({"Requests": (1, "Count"), "RequestLatency": (250.0, "Milliseconds"),
+                      "Errors5xx": (0, "Count")}, dimensions={"Route": "GET /papers"})
+    obs.emit_metrics({"Requests": (1, "Count"), "RequestLatency": (1500.0, "Milliseconds")},
+                     dimensions={"Route": "GET /papers"})
+    obs.emit_metrics({"LLMInputTokens": (3500, "Count")}, dimensions={"Model": "qwen3"})
+    labels = {"route": "GET /papers"}
+    assert reg.get_sample_value("paperlens_requests_total", labels) == 2
+    # A zero count still creates the series, so rate() reads 0 instead of "no data".
+    assert reg.get_sample_value("paperlens_errors5xx_total", labels) == 0
+    assert reg.get_sample_value("paperlens_request_latency_seconds_count", labels) == 2
+    assert reg.get_sample_value("paperlens_request_latency_seconds_sum", labels) == 1.75
+    assert reg.get_sample_value("paperlens_llm_input_tokens_total", {"model": "qwen3"}) == 3500
+    assert _emf_lines(capsys) == []  # no EMF lines when Prometheus is the backend
+
+
+def test_prometheus_label_mismatch_does_not_raise(prometheus_on):
+    obs.emit_metrics({"LLMCalls": (1, "Count")}, dimensions={"Model": "a"})
+    obs.emit_metrics({"LLMCalls": (1, "Count")})  # missing label is filled with ""
+    obs.emit_metrics({"LLMCalls": (1, "Count")}, dimensions={"Model": "a", "Extra": "x"})
+    assert prometheus_on.get_sample_value("paperlens_llm_calls_total", {"model": "a"}) == 2
+    assert prometheus_on.get_sample_value("paperlens_llm_calls_total", {"model": ""}) == 1
+
+
+def test_prometheus_names_split_acronyms():
+    assert obs._snake("QALLMFallbacks") == "qa_llm_fallbacks"
+    assert obs._snake("QAAnswers") == "qa_answers"
+    assert obs._snake("LLMInputTokens") == "llm_input_tokens"
+    assert obs._snake("TimeToFirstByte") == "time_to_first_byte"

@@ -2,8 +2,11 @@
 
 - JSON logs (LOG_FORMAT=json) carry the request id of the request being served, so one
   CloudWatch Logs Insights query returns every line of a request.
-- Metrics use the CloudWatch Embedded Metric Format (METRICS_ENABLED=true): a JSON line on
-  stdout that CloudWatch turns into metrics. No agent, no API calls, nothing to fail.
+- Metrics (METRICS_ENABLED=true) go to one of two backends (METRICS_BACKEND):
+  * emf: the CloudWatch Embedded Metric Format, a JSON line on stdout that CloudWatch
+    turns into metrics. No agent, no API calls, nothing to fail.
+  * prometheus: the same metrics as counters (Count) and histograms (time units), served
+    at GET /metrics for a Prometheus scraper.
 - LLM tracing goes to LangSmith when the standard LANGSMITH_* variables are set; LangChain
   and LangGraph pick them up on their own.
 
@@ -89,6 +92,64 @@ def configure_logging(settings: Settings) -> None:
 
 _emit_lock = threading.Lock()
 
+# Prometheus: one family per metric name, created on first use. "Count" metrics become
+# counters (rate() and increase() give per-second and per-window values), time units
+# become histograms in seconds (histogram_quantile() gives p50/p95). Dimensions become
+# labels; the EMF "aggregate" series is not needed because PromQL sums over labels.
+PROM_PREFIX = "paperlens_"
+_TIME_UNITS = {"Milliseconds": 1e-3, "Seconds": 1.0}
+_LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 20, 30, 60,
+                    120, 300)
+_prom_lock = threading.Lock()
+_prom_families: dict[str, Any] = {}
+PROM_REGISTRY: Any = None  # None: prometheus_client's default registry (adds process metrics)
+
+
+# Names whose adjacent acronyms the CamelCase split cannot separate ("QALLM").
+_PROM_NAMES = {"QALLMFallbacks": "qa_llm_fallbacks"}
+
+
+def _snake(name: str) -> str:
+    if name in _PROM_NAMES:
+        return _PROM_NAMES[name]
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", name).lower()
+
+
+def _prom_family(name: str, unit: str, labels: tuple[str, ...]) -> Any:
+    family = _prom_families.get(name)
+    if family is not None:
+        return family
+    with _prom_lock:
+        family = _prom_families.get(name)
+        if family is None:
+            from prometheus_client import REGISTRY, Counter, Histogram
+
+            registry = PROM_REGISTRY or REGISTRY
+            base = PROM_PREFIX + _snake(name)
+            if unit in _TIME_UNITS:
+                family = Histogram(base + "_seconds", f"{name} ({unit} in the app)",
+                                   labels, buckets=_LATENCY_BUCKETS, registry=registry)
+            else:
+                family = Counter(base, f"{name} ({unit})", labels, registry=registry)
+            family._paperlens_labels = labels
+            _prom_families[name] = family
+    return family
+
+
+def _record_prometheus(metrics: dict[str, tuple[float, str]], dims: dict[str, str]) -> None:
+    labels = tuple(sorted(_snake(k) for k in dims))
+    values = {_snake(k): v for k, v in dims.items()}
+    for name, (value, unit) in metrics.items():
+        family = _prom_family(name, unit, labels)
+        # A family keeps the label names of its first use; fill or drop to match.
+        child = family.labels(**{k: values.get(k, "") for k in family._paperlens_labels}) \
+            if family._paperlens_labels else family
+        if unit in _TIME_UNITS:
+            child.observe(float(value) * _TIME_UNITS[unit])
+        elif value:
+            child.inc(float(value))
+        # A zero count still creates the series (via labels()), so rates read 0, not "no data".
+
 
 def emit_metrics(
     metrics: dict[str, tuple[float, str]],
@@ -109,6 +170,9 @@ def emit_metrics(
         if not cfg.metrics_enabled or not metrics:
             return
         dims = {k: str(v) for k, v in (dimensions or {}).items()}
+        if cfg.metrics_backend == "prometheus":
+            _record_prometheus(metrics, dims)
+            return
         dimension_sets: list[list[str]] = []
         if dims:
             dimension_sets.append(sorted(dims))
@@ -189,7 +253,7 @@ class RequestContextMiddleware:
         try:
             route = getattr(scope.get("route"), "path", None) or "unmatched"
             method = scope.get("method", "GET")
-            if method == "OPTIONS" or route == "/health":
+            if method == "OPTIONS" or route == "/health" or str(scope.get("path", "")).startswith("/metrics"):
                 return
             status = int(state["status"])
             duration_ms = round((time.perf_counter() - started) * 1000, 1)

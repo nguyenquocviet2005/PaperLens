@@ -1,0 +1,360 @@
+answering 1309 questions with qwen3-8b-awq (done before: 0)
+[1] d30b2fb5b2 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.51s
+[2] 90756bdcd8 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.3s
+[3] 4afd4cfcb3 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.1s
+[4] de0d135b94 mode=langchain_openai_grounded  conf=low          labels=['exact'] nums=['3731', '99.8', '2458', '536', '737'] 13.0s
+[5] 48ff9645a5 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.74s
+[6] f71b95001d mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.85s
+[7] 3b8da74f5b mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.01s
+[8] a837dcbd33 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 2.0s
+[9] 778c6a2718 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.56s
+[10] ec62df859a mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 10.11s
+[11] 28e50459da mode=langchain_openai_grounded  conf=low          labels=['exact', 'exact', 'exact'] nums=['0.5'] 9.55s
+[12] 7c2d6bc913 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.7s
+[13] 67c16ba64f mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.14s
+[14] a0d45b71fe mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.98s
+[15] 37ac705166 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 8.07s
+[16] 74396ead9f mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.76s
+[17] fe6181ab0a mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 12.44s
+[18] b21f61c0f9 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 9.79s
+[19] 20e2b517fd mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.11s
+[20] bda21bfb2d mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.0s
+[21] e1f61500eb mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.15s
+[22] fcf9377fc3 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.8s
+[23] 9da181ac8f mode=langchain_openai_grounded  conf=low          labels=['exact', 'exact'] nums=['100000', '300000'] 9.37s
+[24] cf68906b7d mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 4.23s
+[25] 065623cc1d mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 11.79s
+[26] 3189436183 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.65s
+[27] 058b6e3fdb mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.14s
+[28] 80bb07e553 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.67s
+[29] 8c89f1d1b3 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.58s
+[30] 38363a7ed2 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.75s
+[31] 65e26b15e0 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.19s
+[32] 5d5c25d689 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.18s
+[33] b36a8a73b3 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.62s
+[34] 3699927c6c mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.1s
+[35] 812c974311 mode=langchain_openai_grounded  conf=low          labels=['exact'] nums=['13'] 14.2s
+[36] b424ad7f92 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.79s
+[37] d68cc9aaf0 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.61s
+[38] 95c3907c5e mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.28s
+[39] d1a4529ea3 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 2.07s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[40] cc8bcea405 mode=extractive                 conf=high         labels=[] nums=[] 5.34s
+[41] 42269ed04e mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 10.35s
+[42] 6d17dc00f7 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 8.6s
+[43] 31d4b02047 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.4s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[44] 903ac8686e mode=extractive                 conf=high         labels=[] nums=[] 16.41s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[45] a3a867f7b3 mode=extractive                 conf=medium       labels=[] nums=[] 6.31s
+[46] c24f7c0300 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.04s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[47] 3e6b6820e7 mode=extractive                 conf=high         labels=[] nums=[] 8.45s
+[48] e5f8d2fc13 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.68s
+[49] 9262292ca4 mode=langchain_openai_grounded  conf=low          labels=['exact'] nums=['70.8'] 7.46s
+[50] 252599e53f mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.24s
+[51] 143409d161 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 7.07s
+[52] a57e266c93 mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 5.81s
+[53] 2f23bd86a9 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.64s
+[54] d5e716c138 mode=langchain_openai_grounded  conf=insufficient labels=['exact', 'exact', 'exact'] nums=[] 7.41s
+[55] 29794bda61 mode=langchain_openai_grounded  conf=low          labels=['exact'] nums=['38', '30', '11', '21'] 12.27s
+[56] d8ae36ae1b mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 9.22s
+[57] f7662b11e8 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.2s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[58] 7066f33c37 mode=extractive                 conf=high         labels=[] nums=[] 8.14s
+[59] 334aa5540c mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 8.6s
+[60] 256dfa501a mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 8.1s
+[61] ced63053eb mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.79s
+[62] 9c529bd3f7 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.9s
+[63] 441be93e28 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 4.39s
+[64] c9a323c152 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.66s
+[65] 991ea04072 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.88s
+[66] 6d8a51e279 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.95s
+[67] 4cb2e80da7 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.94s
+[68] 0dbb5309d2 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 8.11s
+[69] baaa6ad714 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 6.98s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[70] d5c393df75 mode=extractive                 conf=low          labels=[] nums=[] 4.03s
+[71] 78c7318b22 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.57s
+[72] 59f4130638 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.8s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[73] 578add9d3d mode=extractive                 conf=high         labels=[] nums=[] 10.03s
+[74] 26eceba0e6 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.34s
+[75] 863d8d32a1 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.29s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[76] 9f8c0e02a7 mode=extractive                 conf=high         labels=[] nums=[] 6.55s
+[77] 8330242b56 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.07s
+[78] 58a3cfbbf2 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.68s
+[79] a786cceba4 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 6.47s
+[80] fb9e333a4e mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 10.22s
+[81] 7561bd3b8b mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 3.0s
+[82] 7125db8334 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 10.65s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[83] 865811dcf6 mode=extractive                 conf=high         labels=[] nums=[] 9.45s
+[84] 7ff7c286d3 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.49s
+[85] 2a9c724374 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.9s
+[86] 183b385fb5 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 6.6s
+[87] ce23849e9e mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.42s
+[88] b3dc9a35e8 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 8.73s
+[89] 78f8dad0f1 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 12.86s
+[90] d7e43a3db8 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 7.42s
+[91] 3f8a42eb0e mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.68s
+[92] 708f5f83a3 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 12.72s
+[93] 355cf303ba mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.18s
+[94] 079e654c97 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.69s
+[95] 6590055fb0 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 17.26s
+[96] 60e6296ca2 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 6.98s
+[97] c0af44ebd7 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.85s
+[98] 830f9f9499 mode=langchain_openai_grounded  conf=insufficient labels=['exact'] nums=[] 5.59s
+[99] 94c22f7266 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.92s
+Grounded LLM answer failed; using extractive fallback: LengthFinishReasonError
+[100] fd8a8eb69f mode=extractive                 conf=medium       labels=[] nums=[] 64.67s
+[101] 88757bc49c mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 7.15s
+[102] 28a8a1542b mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 12.06s
+[103] e0c80d31d5 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.49s
+[104] 3ed8ac1ba4 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.4s
+[105] 1a419468d2 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.89s
+[106] c4a3f270e9 mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 6.21s
+[107] 338a3758dc mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.52s
+Grounded LLM answer failed; using extractive fallback: LengthFinishReasonError
+[108] c845110efe mode=extractive                 conf=medium       labels=[] nums=[] 66.26s
+[109] 99e514acc0 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 13.05s
+[110] 8ddf78dbdc mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.94s
+[111] e56c1f0e9e mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 3.82s
+[112] a1ac446303 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 8.46s
+[113] 9b05d5f723 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.03s
+[114] f7a27de3eb mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 4.61s
+[115] 7c39861514 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 8.49s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[116] 73d87f6ead mode=extractive                 conf=high         labels=[] nums=[] 4.47s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[117] 552b1c813f mode=extractive                 conf=medium       labels=[] nums=[] 2.78s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[118] 471683ba62 mode=extractive                 conf=high         labels=[] nums=[] 4.69s
+[119] 475ef4ad32 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.38s
+[120] 4379a3ece3 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.6s
+[121] 3a40559e5a mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 8.69s
+[122] c035a011b7 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 8.51s
+[123] 430ad71a0f mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.54s
+[124] 344238de72 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 11.38s
+[125] 5f25b57a17 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.41s
+[126] 0caa3162ab mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.12s
+[127] 5f6c1513cb mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.06s
+[128] a18d74109e mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.44s
+[129] d5dcc89a08 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.44s
+[130] 02a5acb484 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.47s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[131] 7625068cc2 mode=extractive                 conf=high         labels=[] nums=[] 3.1s
+[132] 6c6e06f7bf mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 11.27s
+[133] ec54ae2f48 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.3s
+[134] 1acfbdc346 mode=langchain_openai_grounded  conf=insufficient labels=['exact', 'exact'] nums=[] 8.14s
+[135] 77bc886478 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.32s
+[136] 0b5c599195 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.52s
+[137] e25b73f700 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.38s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[138] 633e2210c7 mode=extractive                 conf=low          labels=[] nums=[] 6.89s
+[139] cbe42bf7c9 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 8.85s
+[140] f0afc11680 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.19s
+[141] 7d8cd7d6c8 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 4.43s
+[142] b8b79a6123 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 14.65s
+[143] 800fcd8b08 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.57s
+[144] f5513f9314 mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 4.06s
+[145] 74fcb741d2 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.62s
+[146] 6d55e37733 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.53s
+[147] f8f64da717 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.16s
+[148] 845bdcd900 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.52s
+[149] 4a91432abe mode=langchain_openai_grounded  conf=low          labels=['exact'] nums=['25000'] 3.68s
+[150] 159025c44c mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 9.57s
+[151] cb029240d4 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 18.03s
+[152] c138a45301 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.08s
+[153] 0a70af6ba3 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.71s
+[154] cbb3c1c1e6 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.04s
+[155] 3b4077776f mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 15.21s
+[156] 475e698a80 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 7.11s
+[157] 3e88fcc94d mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 9.81s
+[158] 1e582319df mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 4.87s
+[159] f8edc911f9 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.3s
+[160] bf5e80f1ab mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 9.15s
+[161] a8f189fad8 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.92s
+[162] 4e2b12cfc5 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 15.55s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[163] 4288621e96 mode=extractive                 conf=medium       labels=[] nums=[] 12.26s
+[164] f64449a21c mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 6.83s
+[165] b3b9d7c872 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 15.13s
+[166] 86c867b393 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.08s
+[167] a222dc5d80 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.79s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[168] 5522a9eeb0 mode=extractive                 conf=medium       labels=[] nums=[] 3.23s
+[169] 275b2c22b6 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 14.74s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[170] afcd1806b9 mode=extractive                 conf=medium       labels=[] nums=[] 4.67s
+[171] 9ec0527bda mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 17.06s
+[172] 50c441a9cc mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.13s
+[173] 2d924e888a mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.51s
+[174] 42279c3a20 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.24s
+[175] eaacee4246 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.88s
+[176] 19ebfba9aa mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.5s
+[177] 9e378361b6 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 13.58s
+[178] 9aabcba3d4 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 10.1s
+[179] 1f8044487a mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.61s
+[180] 26e32f24fe mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.22s
+[181] cb4086ad02 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.08s
+[182] f15bc40960 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 8.58s
+[183] 864295cace mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 11.22s
+[184] f7f2968feb mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.36s
+[185] bb7c80ab28 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.39s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[186] 84327a0a93 mode=extractive                 conf=medium       labels=[] nums=[] 5.64s
+[187] 369d7bc535 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.13s
+[188] 4208627980 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.31s
+Grounded LLM answer failed; using extractive fallback: LengthFinishReasonError
+[189] fae930129c mode=extractive                 conf=high         labels=[] nums=[] 65.6s
+[190] c30b0d6b23 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.85s
+[191] 1c2d4dc1e8 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 5.92s
+[192] ca59515173 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.96s
+[193] 363a24ecb8 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 4.3s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[194] 95bbd91bad mode=extractive                 conf=high         labels=[] nums=[] 4.6s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[195] b59f3a5893 mode=extractive                 conf=medium       labels=[] nums=[] 4.68s
+[196] 9207f19e65 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.29s
+[197] 7f90e9390a mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.11s
+[198] 94d794df4a mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.21s
+[199] 246e924017 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 10.73s
+[200] 23fe843105 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.01s
+[201] 6ec267f66a mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 15.31s
+[202] 27356a9929 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 17.6s
+[203] 2f9a31f5a2 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 9.41s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[204] deed225dfa mode=extractive                 conf=medium       labels=[] nums=[] 3.03s
+[205] 67cb001f8c mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 10.54s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[206] 7da138ec43 mode=extractive                 conf=medium       labels=[] nums=[] 10.8s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[207] df4895c6ae mode=extractive                 conf=high         labels=[] nums=[] 5.96s
+[208] af948ea911 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.53s
+[209] d97843afec mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 2.29s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[210] 5d790459b0 mode=extractive                 conf=high         labels=[] nums=[] 3.31s
+[211] 0fe49431db mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 5.13s
+[212] 61e96abdc9 mode=langchain_openai_grounded  conf=insufficient labels=['exact'] nums=[] 5.62s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[213] c0120d339f mode=extractive                 conf=medium       labels=[] nums=[] 2.51s
+[214] cbb4eba594 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.72s
+[215] dd80a38e57 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.33s
+[216] 83db51da81 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.61s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[217] 1d047286ac mode=extractive                 conf=medium       labels=[] nums=[] 3.68s
+[218] e42916924b mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 5.79s
+[219] e831ce6c40 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.13s
+[220] 2e70d25f14 mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 3.34s
+[221] 01c8c38364 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 3.86s
+[222] 230f127e83 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 10.35s
+[223] 4130651509 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.6s
+[224] 99554d0c76 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.79s
+[225] b9a3836cff mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 7.7s
+[226] 9536e4a245 mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 3.09s
+[227] 458e5ed506 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.5s
+[228] d6b0c71721 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 9.41s
+Grounded LLM answer failed; using extractive fallback: LengthFinishReasonError
+[229] f741d32b92 mode=extractive                 conf=medium       labels=[] nums=[] 82.74s
+[230] 45aab23790 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.42s
+[231] 5d2bbcc3aa mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 4.75s
+[232] 3cc9a820c4 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 5.86s
+[233] b1fe6a39b4 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.25s
+[234] 1e11e74481 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 3.98s
+[235] f88f45ef56 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.57s
+[236] 949a2bc341 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 7.91s
+[237] 181027f398 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.1s
+[238] 4dc4180127 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 4.99s
+[239] ac87dd34d2 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.94s
+[240] 6e37f43f4f mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.57s
+[241] 051034cc94 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.71s
+[242] 3a06d40a4b mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.43s
+[243] baad4b6f83 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.15s
+[244] 732bd97ae3 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.51s
+[245] a064d01d45 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.42s
+[246] 8b49423b7d mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 8.34s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[247] 8276671a4d mode=extractive                 conf=medium       labels=[] nums=[] 4.17s
+[248] bc8526d480 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.4s
+[249] 97708d93bc mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 23.83s
+[250] c2745e44eb mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.41s
+[251] 77a331d4d9 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 9.98s
+[252] e8c3f59313 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 9.88s
+[253] 961a971491 mode=langchain_openai_grounded  conf=low          labels=['exact'] nums=['3'] 4.96s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[254] 2f75b0498c mode=extractive                 conf=high         labels=[] nums=[] 5.96s
+[255] 811b67460e mode=langchain_openai_grounded  conf=low          labels=['exact'] nums=['43462', '2017', '2019', '50', '1'] 14.09s
+[256] 468eb96121 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 9.56s
+[257] c8cf20afd7 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 7.66s
+[258] 16b8169255 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.2s
+[259] 3fd8eab282 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.05s
+[260] f11856814a mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.79s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[261] d7799d26fe mode=extractive                 conf=high         labels=[] nums=[] 5.23s
+[262] e86fb78401 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.46s
+[263] 488e3c4fd1 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 11.31s
+[264] 6c05376cd0 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.75s
+[265] 55e3daecaf mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.59s
+[266] 8246d1eee1 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 6.78s
+[267] 4999da863e mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.52s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[268] d64fa192a7 mode=extractive                 conf=high         labels=[] nums=[] 10.22s
+[269] 9ca85242eb mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.57s
+[270] 818c85ee26 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 8.34s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[271] 9d6b2672b1 mode=extractive                 conf=medium       labels=[] nums=[] 2.32s
+[272] 07d98dfa88 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 7.99s
+Grounded LLM answer failed; using extractive fallback: LengthFinishReasonError
+[273] 3da4606a88 mode=extractive                 conf=high         labels=[] nums=[] 85.76s
+[274] 2e37eb2a2a mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.93s
+[275] b6c2a391c4 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 9.01s
+[276] 4cf05da602 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 7.87s
+[277] 79e61134a6 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.5s
+[278] 7ef7a58670 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.9s
+[279] c53b036eff mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.7s
+[280] f8264609a4 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 5.79s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[281] 2d5d0b0c54 mode=extractive                 conf=medium       labels=[] nums=[] 2.93s
+[282] 6e134d51a7 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.3s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[283] 4b6745982a mode=extractive                 conf=medium       labels=[] nums=[] 4.81s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[284] 235c7c7ca7 mode=extractive                 conf=medium       labels=[] nums=[] 3.33s
+[285] b569827ecd mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.2s
+[286] b62b7ec512 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 5.8s
+[287] 1702985a35 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.28s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[288] 80d6b9123a mode=extractive                 conf=medium       labels=[] nums=[] 4.52s
+[289] f4e16b185b mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.81s
+[290] 67f1b8a9f7 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.73s
+[291] bfd55ae963 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.04s
+[292] c635295c2b mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.46s
+[293] f2b1e87f61 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.54s
+[294] 08561f6ba5 mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 3.52s
+[295] ea6edf45f0 mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 4.76s
+[296] c077519ea4 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.76s
+Grounded LLM answer failed; using extractive fallback: ValueError
+[297] 4a32adb0d5 mode=extractive                 conf=medium       labels=[] nums=[] 5.7s
+[298] 627ce8a1db mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 6.84s
+[299] 89414ef7fc mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 24.87s
+[300] 90aba75508 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.73s
+Grounded LLM answer failed; using extractive fallback: LengthFinishReasonError
+[301] 753a187c1d mode=extractive                 conf=medium       labels=[] nums=[] 57.29s
+[302] cdbbba22e6 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 5.7s
+[303] 301a453aba mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 4.53s
+[304] 283d358606 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 3.68s
+[305] 72dbdd11b6 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.57s
+[306] 92fc94a499 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 6.54s
+[307] 86d1c990c1 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 3.22s
+[308] 31a3ec8d55 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 11.39s
+[309] f637bba86c mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 8.67s
+[310] a8e5e10d13 mode=langchain_openai_grounded  conf=insufficient labels=[] nums=[] 4.77s
+[311] fcdafaea5b mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 6.97s
+[312] 54002c1549 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 8.46s
+[313] 86656aae3c mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact'] nums=[] 7.71s
+[314] 1a61561892 mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact'] nums=[] 13.36s
+[315] 108f99fcaf mode=langchain_openai_grounded  conf=high         labels=['exact', 'exact', 'exact', 'exact'] nums=[] 7.79s
+[316] ab895ed198 mode=langchain_openai_grounded  conf=high         labels=['exact'] nums=[] 7.05s
+EXIT 143

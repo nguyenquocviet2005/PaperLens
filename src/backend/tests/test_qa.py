@@ -294,3 +294,32 @@ def test_structured_output_method_comes_from_settings(monkeypatch, method):
     result = _llm_synthesize(question="How many heads?", evidence=evidence, settings=settings)
     assert seen["method"] == method
     assert result.answer.startswith("ok")
+
+
+def test_grounded_synthesis_caps_arrays_in_schema_and_validation():
+    from app.rag.qa import MAX_CITATION_LABELS, GroundedSynthesis
+
+    schema = GroundedSynthesis.model_json_schema()["properties"]
+    assert schema["used_citation_labels"]["maxItems"] == MAX_CITATION_LABELS
+    assert "maxItems" in schema["limitations"]
+    # A backend that ignores maxItems must not turn a looping label list into a failure.
+    syn = GroundedSynthesis(answer="a", confidence="high",
+                            used_citation_labels=["[A #1]"] * 50 + ["[B #2]"])
+    assert syn.used_citation_labels == ["[A #1]", "[B #2]"]
+
+
+def test_citation_constrained_schema_is_an_enum_with_at_least_one_label():
+    import pydantic
+    import pytest
+
+    from app.rag.qa import GroundedSynthesis, citation_constrained_schema
+
+    schema_cls = citation_constrained_schema(["[Page 1 #ab12]", "[Page 2 #cd34]", "[Page 1 #ab12]"])
+    prop = schema_cls.model_json_schema()["properties"]["used_citation_labels"]
+    assert prop["items"]["enum"] == ["[Page 1 #ab12]", "[Page 2 #cd34]"]
+    assert prop["minItems"] == 1 and prop["maxItems"] >= 1
+    ok = schema_cls(answer="a", confidence="high", used_citation_labels=["[Page 2 #cd34]"] * 3)
+    assert ok.used_citation_labels == ["[Page 2 #cd34]"]
+    with pytest.raises(pydantic.ValidationError):
+        schema_cls(answer="a", confidence="high", used_citation_labels=["BIBREF37"])
+    assert citation_constrained_schema([]) is GroundedSynthesis

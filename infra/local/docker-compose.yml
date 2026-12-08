@@ -1,10 +1,13 @@
 # Local AI infrastructure for PaperLens: every model runs on this machine, no external API.
 #
-#   postgres   pgvector store + app metadata (replaces Supabase)
-#   embeddings Text Embeddings Inference on CPU (same server type as the prod ECS sidecar)
+#   postgres     pgvector store + app metadata (replaces Supabase)
+#   embeddings   bge-small on ONNX Runtime int8, CPU (embeddings_onnx/; replaced TEI)
+#   prometheus   metrics from the backend, vLLM, embeddings and the GPU   (127.0.0.1:9090)
+#   grafana      "PaperLens" dashboard                                    (127.0.0.1:3001)
+#   gpu-exporter nvidia-smi metrics                                       (127.0.0.1:9835)
 #
-# The LLM and the vision model run in Ollama on the host GPU (see up.sh); keeping the
-# embedder on CPU leaves the 8 GB GPU to the 8B LLM.
+# The LLM runs in vLLM on the host GPU and the vision model in Ollama (see up.sh); keeping
+# the embedder on CPU leaves the 8 GB GPU to the 8B LLM.
 name: paperlens-local
 
 services:
@@ -23,20 +26,64 @@ services:
       interval: 5s
       retries: 20
 
-  # Same image tag and --auto-truncate as the prod ECS sidecar (infra/prod/ecs.tf): without
-  # it TEI rejects chunks over the model's 512-token limit and indexing fails.
+  # OpenAI-compatible /v1/embeddings like TEI, with int8 weights: 6x faster per query than
+  # PyTorch with no significant recall change (evaluation/chunking_bench/EMBEDDINGS.md).
+  # Inputs over 512 tokens are truncated, as TEI's --auto-truncate did.
   embeddings:
-    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4
-    command: ["--model-id", "${EMBEDDING_MODEL_ID:-BAAI/bge-small-en-v1.5}", "--max-client-batch-size", "64", "--auto-truncate"]
+    build:
+      context: ./embeddings_onnx
+      args:
+        MODEL_ID: ${EMBEDDING_MODEL_ID:-BAAI/bge-small-en-v1.5}
+    image: paperlens-embeddings-onnx:local
+    environment:
+      ONNX_VARIANT: ${EMBEDDING_ONNX_VARIANT:-int8}
+      ORT_THREADS: "4"
+      MAX_CLIENT_BATCH: "64"
     ports:
       - "127.0.0.1:8081:80"
+
+  # Host networking: the backend and vLLM are host processes bound to 127.0.0.1.
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    network_mode: host
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.listen-address=127.0.0.1:9090
+      - --storage.tsdb.retention.time=15d
     volumes:
-      - tei-cache:/data
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost/health || exit 1"]
-      interval: 10s
-      retries: 60
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: "3001"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"   # read-only viewer without login, local only
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-paperlens-local}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/paperlens.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+  gpu-exporter:
+    image: utkuozdemir/nvidia_gpu_exporter:2.2.0
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: utility
+    ports:
+      - "127.0.0.1:9835:9835"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, utility]
 
 volumes:
   pgdata:
-  tei-cache:
+  prometheus-data:
+  grafana-data:
